@@ -43,7 +43,12 @@ RUN cargo build --locked --release -p wifi-densepose-sensing-server --features "
 # Stage 2: Runtime
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Pull Debian security updates (pam, zstd, zlib, ...) that are newer than the
+# base image snapshot, so Trivy's HIGH findings on the runtime layer clear on
+# rebuild. Security revisions intentionally float rather than being pinned.
+# kics-scan ignore-line
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
